@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test de Conexión a Firebase</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+        }
+        .status {
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 5px;
+            text-align: center;
+        }
+        .success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            display: block;
+            margin: 20px auto;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        .instructions {
+            background-color: #e7f3ff;
+            border-left: 4px solid #007bff;
+            padding: 10px;
+            margin: 15px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Test de Conexión a Firebase</h1>
+        
+        <div class="instructions">
+            <p><strong>Instrucciones:</strong> Antes de usar esta herramienta, asegúrate de haber reemplazado las credenciales de Firebase en <code>script.js</code> con las tuyas propias.</p>
+        </div>
+        
+        <div id="status"></div>
+        
+        <button onclick="testFirebaseConnection()">Probar Conexión a Firebase</button>
+        
+        <div id="result"></div>
+    </div>
+
+    <!-- Cargar Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+
+    <script>
+        // Tus credenciales de Firebase - asegúrate de reemplazarlas con las tuyas
+        const firebaseConfig = {
+            apiKey: "tu-api-key-aqui",  // <- Reemplaza con tu apiKey real
+            authDomain: "tu-proyecto.firebaseapp.com",  // <- Reemplaza con tu authDomain real
+            databaseURL: "https://tu-proyecto-default-rtdb.firebaseio.com/",  // <- Reemplaza con tu databaseURL real
+            projectId: "tu-proyecto-id",  // <- Reemplaza con tu projectId real
+            storageBucket: "tu-proyecto.appspot.com",  // <- Reemplaza con tu storageBucket real
+            messagingSenderId: "123456789",  // <- Reemplaza con tu messagingSenderId real
+            appId: "1:123456789:web:abc123def456"  // <- Reemplaza con tu appId real
+        };
+
+        async function testFirebaseConnection() {
+            const statusDiv = document.getElementById('status');
+            const resultDiv = document.getElementById('result');
+            
+            statusDiv.innerHTML = '<div class="status">Iniciando prueba de conexión...</div>';
+            resultDiv.innerHTML = '';
+            
+            try {
+                // Verificar si Firebase ya está inicializado
+                if (typeof firebase !== 'undefined' && firebase.apps.length > 0) {
+                    firebase.app().delete();
+                }
+                
+                // Inicializar la app
+                const app = firebase.initializeApp(firebaseConfig);
+                const database = firebase.database();
+                
+                statusDiv.innerHTML = '<div class="status success">Firebase inicializado correctamente</div>';
+                
+                // Intentar leer datos de la base de datos
+                const snapshot = await database.ref('.info/connected').once('value');
+                
+                if (snapshot.val() === true) {
+                    statusDiv.innerHTML = '<div class="status success">✓ Conexión a Firebase exitosa</div>';
+                    resultDiv.innerHTML = '<div class="status success">La conexión a Firebase se ha establecido correctamente. Puedes usar tu aplicación normalmente.</div>';
+                } else {
+                    statusDiv.innerHTML = '<div class="status error">✗ No se pudo conectar a Firebase</div>';
+                    resultDiv.innerHTML = '<div class="status error">No se pudo establecer la conexión con la base de datos de Firebase.</div>';
+                }
+                
+            } catch (error) {
+                console.error('Error en la conexión a Firebase:', error);
+                statusDiv.innerHTML = '<div class="status error">✗ Error al conectar con Firebase</div>';
+                resultDiv.innerHTML = `<div class="status error">Error: ${error.message}</div>`;
+                
+                // Mostrar instrucciones de solución de problemas
+                resultDiv.innerHTML += `
+                    <div class="instructions">
+                        <h3>Posibles soluciones:</h3>
+                        <ul>
+                            <li>Verifica que hayas reemplazado todas las credenciales en firebaseConfig con las tuyas propias</li>
+                            <li>Asegúrate de que tu proyecto de Firebase tenga habilitada la Realtime Database</li>
+                            <li>Comprueba que tu proyecto no esté restringido por políticas de seguridad</li>
+                            <li>Verifica que estés usando las credenciales correctas del proyecto Firebase</li>
+                        </ul>
+                    </div>
+                `;
+            }
+        }
+    </script>
+</body>
+</html>
